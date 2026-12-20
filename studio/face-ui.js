@@ -95,7 +95,10 @@ export function renderSummary(els, photos, t, extra = null) {
   if (els.glasses) renderGlasses(els.glasses, m, c.primary, TYPES[c.primary].name, photos);
   els.box._last = {m, c, photos};
   if (els.exp && !els.exp._bound) { els.exp._bound = true; els.exp.onclick = () => downloadResult(els); }
-  if (els.mk && !els.mk._bound) { els.mk._bound = true; els.mk.onclick = () => makeReport(els); hasServer().then(ok => { els.mk.hidden = !ok; }); }
+  if (els.mk && !els.mk._bound) { els.mk._bound = true; els.mk.onclick = () => makeReport(els); hasServer().then(ok => {
+    els.mk.hidden = !ok;
+    if (!ok && API && els.expMsg) els.expMsg.textContent = "PDF·PPT를 바로 만들려면 매장 노트북에서 '상담 시작'을 켜고, 크롬이 '로컬 네트워크 접근'을 물으면 허용해 주세요 (주소창 왼쪽 아이콘에서도 바꿀 수 있어요). 다른 기기에서는 결과 파일만 내려받아 노트북 고객 폴더에 넣으면 돼요.";
+  }); }
   return {m, c, spread: extra?.spread ?? null};
 }
 
