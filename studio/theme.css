@@ -1,0 +1,145 @@
+/* 상담 사이트 공통 디자인 — 미니멀 화이트
+   원칙: 하얀 여백이 고급스러움을 만든다 · 화면마다 크고 얇은 제목 하나 · 상자 대신 가는 선
+         · 색은 상태(완료/주의/선택)에만 · 영어 대문자 라벨과 버튼 화살표 없음
+   각 화면의 <style> 뒤에 불러와서 같은 이름의 규칙을 덮어씀. */
+:root{
+  /* 글자 크기 단계표 — 모든 화면이 이 8단계만 씀 (약 1.25배씩 커짐)
+     표지 112 · 제목1 72 · 제목2 48 · 소제목1 32 · 소제목2 24 · 강조 18 · 본문 15 · 보조 13 · 작은 글씨 12 */
+  --t-cap:12px; --t-sm:13px; --t-body:15px; --t-lg:18px; --t-h3:24px; --t-h2:32px; --t-d2:48px; --t-d1:72px; --t-hero:112px;
+  --bg:#fff; --surface:#fff; --soft:#f5f5f3; --line:#e6e6e3; --line-2:#d4d4d0;
+  --fg:#262626; --ink:#000; --muted:#6f6f6c;
+  --accent:#23364f;                       /* 선택·현재 위치에만 쓰는 남색 */
+  --ok:#2d6a48; --okbg:#eef4f0; --ok-bg:#eef4f0;
+  --warn:#8a5a14; --warnbg:#f8f1e4;
+  --over:#a63a2e; --under:#2f5f9a;
+  --op:#23364f; --op-bg:#f1f3f6;
+  --same:#2d6a48; --same-bg:#eef4f0; --similar:#8a6a1f; --similar-bg:#f7f2e6;
+  --gold:#23364f;
+}
+html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:var(--bg);color:var(--fg);font-size:var(--t-body);line-height:1.7;letter-spacing:-.006em}
+::selection{background:#000;color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- 글자 ---------- */
+.wrap{max-width:1120px;padding:72px 28px 120px}
+h1{font-size:clamp(var(--t-d2),6.2vw,var(--t-d1));font-weight:300;line-height:1.08;letter-spacing:-.045em;color:var(--ink);margin:0 0 20px}
+h2{font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+h3,h4{letter-spacing:-.01em}
+.lead{font-size:var(--t-body);line-height:1.75;color:var(--muted);max-width:58ch}
+.eyebrow{display:none}          /* 단계 바가 지금 위치를 알려 주므로 영어 라벨은 뺌 */
+.tag,.rhead .tag,.ghead .tag,.verdict .tag{letter-spacing:0;font-weight:500;font-size:var(--t-sm);color:var(--muted)}
+.sec h3 span,.gsec h4 span{letter-spacing:0;font-weight:500;color:var(--muted)}
+small{letter-spacing:0}
+
+/* ---------- 버튼 ---------- */
+.btn{border-radius:999px;background:var(--ink);color:#fff;font-weight:600;padding:12px 24px;letter-spacing:-.01em;border:1px solid var(--ink);transition:background .15s,color .15s}
+.btn:hover{background:#333}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line-2);font-weight:500}
+.btn.ghost:hover{border-color:var(--ink);background:transparent}
+.sbtn,.tools button,.tools .tbtn{border-radius:999px;background:#fff;border:1px solid var(--line-2);color:var(--ink)}
+.sbtn:hover,.tools button:hover,.tools .tbtn:hover{border-color:var(--ink)}
+.tools button.main{background:var(--ink);border-color:var(--ink)}
+
+/* ---------- 입력칸: 밑줄형 ---------- */
+input[type=text],input[type=number],input:not([type]),select,.fields input,.fields select,.read input,.setup input,.setup select,.th-grid input,.gctl select,.gctl input,.truth select,.actions select,.tools input{
+  border:0;border-bottom:1px solid var(--line-2);border-radius:0;background:transparent;padding-left:0;color:var(--ink)}
+input:focus,select:focus{outline:0;border-bottom-color:var(--ink)}
+input:focus-visible,select:focus-visible{outline:0;border-bottom:2px solid var(--ink)}
+select{padding-right:18px}
+
+/* ---------- 상자 → 가는 선 ---------- */
+.card,.summary,.glasses,.side,.setup,.saved,details,.cust,.start,.extra{
+  background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;box-shadow:none;padding-left:0;padding-right:0}
+.summary.show{padding-top:28px}
+details{border-top-color:var(--line)}
+.drop{border-radius:4px;background:var(--soft);border:1px dashed var(--line-2)}
+.soft,.verdict .hair,.outline,.calib .fit,.belly,.why>div,.checks li,.gdiag{border-radius:2px}
+.gdiag{border-left-width:2px}
+.banner{border-radius:0;background:transparent;border-left:2px solid var(--accent);padding:2px 0 2px 14px;color:var(--muted)}
+.track,.track i{border-radius:0}
+.track{height:6px}
+
+/* 표 */
+table{font-variant-numeric:tabular-nums}
+th{font-weight:500;color:var(--muted)}
+
+/* 사진·카메라 */
+.stage,.gtrybox canvas,.gcmp canvas,.pcard,.look-photo img,.row img,.pc img{border-radius:2px}
+.pcard{border:0;background:transparent}
+.pbody{padding:12px 0 0}
+
+/* 칩(선택 버튼) */
+.chips label,.modes label,.belly label,.gtabs button,.gvar button{border-radius:999px;border-color:var(--line-2);background:#fff}
+.chips label:has(input:checked),.modes label:has(input:checked),.belly label:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.gtabs button.on{background:var(--ink);border-color:var(--ink)}
+
+/* ---------- 코디 화면 (looks.html) ---------- */
+.look{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding:28px 0 8px;grid-template-columns:300px 1fr;gap:36px}
+.look h2{font-size:var(--t-h3);font-weight:600;letter-spacing:-.03em;margin-bottom:4px}
+.look .sub{font-size:var(--t-body)}
+.score{background:transparent;color:var(--accent);border:1px solid var(--accent);font-weight:600}
+.row{grid-template-columns:84px 1fr;gap:16px;padding-top:14px}
+.row img{width:84px;height:105px}
+.how{gap:0;border-top:1px solid var(--line)}
+.how div{background:transparent;border:0;border-radius:0;border-right:1px solid var(--line);padding:16px 20px 4px 0;margin-right:20px}
+.how div:last-child{border-right:0}
+.tally span{border-radius:999px}
+.pool{gap:28px 20px}
+.pc{background:transparent;border:0;border-radius:0}
+.pc div{padding:10px 0 0}
+.pc.in{outline:0}
+.pc.in img{outline:2px solid var(--ink);outline-offset:-2px}
+.sec-t{font-size:var(--t-h3);font-weight:600;letter-spacing:-.03em}
+.cust .chips span{background:transparent;border:1px solid var(--line-2);color:var(--ink)}
+@media (max-width:640px){.look{grid-template-columns:1fr}.how div{border-right:0;margin:0;border-bottom:1px solid var(--line)}}
+
+/* ---------- 체형 화면 (body.html) ---------- */
+.report{padding:32px 0}
+.rhead h2,.verdict h2{font-size:clamp(var(--t-h2),4.4vw,var(--t-d2));font-weight:300;letter-spacing:-.04em}
+.ghead h3{font-size:var(--t-h2);font-weight:300;letter-spacing:-.035em}
+.figs{background:transparent;padding:14px 0 0}
+.figs figure.on{outline:0}
+.figs figure.on figcaption b{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+.pick div,.gcard{border-radius:2px}
+.why .dir{border-color:var(--ink)}
+
+/* ---------- 얼굴 촬영 화면 ---------- */
+.stage .say{border-radius:2px;background:rgba(0,0,0,.72)}
+.side h3{letter-spacing:0}
+
+@media (max-width:640px){.wrap{padding:40px 18px 80px}h1{margin-bottom:14px}}
+@media print{.wrap{padding:0}}
+.look h2 .lno{font-weight:200;color:var(--muted);margin-right:14px;font-variant-numeric:tabular-nums}
+
+/* ---------- 레퍼런스 반영 (2026-12-04) ----------
+   Atticus Finch·Vonder: 상품은 같은 톤의 옅은 판 위에, 이름은 왼쪽·숫자는 오른쪽 한 줄, 작은 글자
+   Sease: 얇고 큰 제목, 줄 간격 촘촘하게 / Davaris: 세로 가는 선으로 칸 나누기 */
+:root{--tile:#f1f0ed}
+h1{line-height:1.02}
+.pool{grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:40px 12px}
+.pc .tile{margin:0;background:var(--tile)}
+.pc .tile img{aspect-ratio:4/5;mix-blend-mode:multiply}
+.pc div{padding:12px 0 0;gap:4px}
+.pc .cap{display:flex;justify-content:space-between;gap:12px;margin:0;font-size:var(--t-sm);line-height:1.45}
+.pc .cap b{font-weight:500;color:var(--ink);font-size:var(--t-sm)}
+.pc .cap span{color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc small{font-size:var(--t-cap);line-height:1.5;color:var(--muted)}
+.tlink{align-self:flex-start;margin-top:6px;font:inherit;font-size:var(--t-cap);font-weight:500;color:var(--ink);background:none;border:0;padding:0 0 1px;border-bottom:1px solid var(--ink);cursor:pointer}
+.tlink:disabled{color:var(--muted);border-bottom-color:var(--line-2);cursor:default}
+.row img{background:var(--tile)}
+/* 안경 모양: 옅은 판 위에 크게, 이름은 아래 */
+.gcard{border:0;border-radius:0;padding:0;background:transparent}
+.gcard .gshape{background:var(--tile);max-width:none;padding:18px 14px;margin:0 0 10px;box-sizing:border-box}
+.gcard.best{background:transparent}
+.gcard.best .gshape{outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.gcard b{font-size:var(--t-body);font-weight:600}
+.gcard b i{border-radius:0;border:0;padding:0;color:var(--accent);font-size:var(--t-cap);margin-right:6px}
+.gcards{gap:28px 12px}
+.gchips span,.gstock li{border-radius:0;border-color:var(--line);background:#fff}
+
+/* 기본 태그도 단계표에 맞춤 */
+small{font-size:var(--t-cap)}
+b,strong,th,h3,h4,h5{font-weight:600}
