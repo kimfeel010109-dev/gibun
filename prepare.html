@@ -104,15 +104,14 @@ function build() {
 function send(m) {
   const miss = asked().filter(f => f.필수 && isEmpty(f)), nop = PH.filter(p => !pics[p[0]]);
   m.append(el('h1', {}, '파일을 보내면 끝이에요'));
-  if (miss.length || nop.length) m.append(el('div', {className: 'box'}, el('b', {}, '비어 있는 것'), miss.length > 0 && el('p', {}, `질문: ${miss.map(f => f.제목.replace(/\?$/, '')).join(', ')}`), nop.length > 0 && el('p', {}, `사진: ${nop.map(p => p[1]).join(', ')}`), el('p', {className: 'mut'}, '비워 둔 채로 보내도 돼요. 상담 때 여쭤볼게요.')));
+  const gap = (miss.length || nop.length) && el('details', {style: 'margin-top:20px'}, el('summary', {style: 'cursor:pointer;font-weight:600'}, `안 채운 것이 있어요 (${[miss.length && `질문 ${miss.length}개`, nop.length && `사진 ${nop.length}장`].filter(Boolean).join(', ')})`), miss.length > 0 && el('p', {}, `질문: ${miss.map(f => f.제목.replace(/\?$/, '')).join(' / ')}`), nop.length > 0 && el('p', {}, `사진: ${nop.map(p => p[1]).join(', ')}`), el('p', {className: 'mut'}, '그대로 보내도 돼요. 상담 때 여쭤볼게요. 채우려면 이전을 눌러 주세요.'));
   try { file ||= build(); } catch { return m.append(el('p', {}, '파일을 만들지 못했어요. 이전으로 가서 사진을 다시 골라 주세요.')); }
   const can = !!navigator.canShare?.({files: [file]}), done = () => { if (!m.querySelector('#clr')) m.append(el('div', {id: 'clr', className: 'q'}, el('p', {}, '카카오톡에서 파일이 간 걸 확인하셨으면, 이 휴대폰에 남은 답을 지워 주세요.'), el('button', {onclick: () => { try { localStorage.removeItem(KEY); } catch {} location.reload(); }}, '남은 답 지우기'))); };
-  m.append(el('h2', {}, '1. GIBUN 대화방 열기'), el('p', {}, 'GIBUN과 대화한 적이 없으면 아래 버튼을 누르고 "안녕하세요"라고 한마디 보내 주세요. 카카오톡 목록에 GIBUN 대화방이 생겨요.'), el('a', {href: ROOM, target: '_blank', rel: 'noopener', className: 'ln'}, 'GIBUN 카카오톡 열기'), el('p', {className: 'mut'}, '대화방이 이미 있으면 바로 2번으로 가세요. 이 화면은 닫지 말고 다시 돌아와 주세요.'), el('h2', {}, '2. 파일 보내기'));
-  if (can) m.append(el('p', {}, '아래 버튼을 누르고 카카오톡을 고른 다음, GIBUN 대화방으로 보내 주세요.'), el('button', {className: 'main', style: 'width:100%;margin:12px 0', onclick: async () => { try { await navigator.share({files: [file]}); done(); } catch (e) { if (e.name !== 'AbortError') say('여기서는 바로 보낼 수 없어요. 아래에서 파일을 저장해 주세요.', 8000); } }}, '카카오톡으로 보내기'));
-  const u = URL.createObjectURL(file);
-  m.append(el('p', {className: can ? 'mut' : ''}, (can ? 'GIBUN 대화방이 안 보이거나 버튼이 안 되면 ' : '') + '파일을 저장한 다음, 카카오톡 GIBUN 대화방에서 + 버튼, 파일을 차례로 눌러 보내 주세요.'), el('a', {href: u, download: file.name, onclick: done, className: 'ln'}, '파일 저장하기'), el('p', {className: 'mut'}, `${file.name} (${(file.size / 1048576).toFixed(1)}MB)`));
+  const u = URL.createObjectURL(file), save = el('a', {href: u, download: file.name, onclick: done, className: 'ln'}, '파일 저장하기'), room = el('a', {href: ROOM, target: '_blank', rel: 'noopener', className: 'ln'}, 'gibun 스타일 대화방 열기');
+  if (can) m.append(el('p', {}, '아직 안 보내졌어요. 아래 버튼을 눌러 주세요.'), el('button', {className: 'main', style: 'width:100%;margin:12px 0;padding:18px', onclick: async () => { try { await navigator.share({files: [file]}); done(); } catch (e) { if (e.name !== 'AbortError') { other.open = true; say('여기서는 바로 보낼 수 없어요. 아래 방법으로 보내 주세요.', 8000); } } }}, '파일 보내기'), el('p', {}, '카카오톡을 고르고, gibun 스타일 대화방을 눌러 주세요.'));
+  const steps = [el('p', {}, '1. 파일을 저장해 주세요. 아이폰은 파일 앱의 다운로드에 저장돼요.'), save, el('p', {style: 'margin-top:16px'}, '2. 대화방을 열고, 왼쪽 아래 + 버튼에서 파일을 골라 보내 주세요.'), room], other = el('details', {open: !can, style: 'margin-top:20px'}, el('summary', {style: 'cursor:pointer;font-weight:600'}, can ? 'gibun 스타일이 안 보이나요?' : '이렇게 보내 주세요'), ...steps);
+  m.append(other, gap || '', el('p', {className: 'mut', style: 'margin-top:20px'}, '밤이나 주말에 보내도 괜찮아요. 확인하고 답장드릴게요.'), el('p', {className: 'mut'}, `${file.name} (${(file.size / 1048576).toFixed(1)}MB)`));
 }
-
 function draw() {
   const m = $('#main'), names = STEPS[s.n]; m.replaceChildren(); scrollTo(0, 0);
   $('#step').textContent = `${s.n + 1} / ${STEPS.length}`; $('#bar i').style.width = `${(s.n + 1) / STEPS.length * 100}%`; $('#back').hidden = s.n === 0; $('#next').hidden = s.n === STEPS.length - 1;
