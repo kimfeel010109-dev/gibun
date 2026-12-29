@@ -404,3 +404,6 @@ h2,.hero .because,.change h3,.cmth,.sum .top1 dt{line-height:1.34}
 /* 카톡 캡처: 빈칸도 캡처와 같은 비율 */
 .change .shot img{display:block;height:auto}
 @media (min-width:861px){.change .ph{aspect-ratio:1290/917}}
+/* 1,200만 올라가는 효과: "만" 자리는 고정, 숫자만 왼쪽으로 늘어남 */
+.proof .cnt{position:relative;display:inline-block}.proof .cnt .full{visibility:hidden}.proof .cnt .now{position:absolute;right:0;top:0}
+.proof .nums{transition:opacity .5s}.proof .nums.wait{opacity:0;transition:none}

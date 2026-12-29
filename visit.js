@@ -37,3 +37,28 @@ $('#copy').addEventListener('click', async () => {
 
 // 댓글 벽: 끊김 없이 흐르도록 같은 줄을 두 번 더 붙임 (화면 읽기 프로그램에는 한 번만)
 $$('.cmts .row').forEach(r => { const a = r.firstElementChild; for (let i = 0; i < 2; i++) { const c = a.cloneNode(true); c.setAttribute('aria-hidden', 'true'); r.append(c); } });
+
+// 1,200만: 화면에 들어오면 한 번만 0부터 올라감. 움직임 줄이기 설정이면 처음부터 완성된 숫자
+{
+  const n = $('.proof .huge'), box = $('.proof .nums');
+  if (n && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches && n.getBoundingClientRect().top > innerHeight * .8) {
+    const END = 1200, MS = 1500, end = n.textContent;
+    n.setAttribute('role', 'img'); n.setAttribute('aria-label', end);
+    n.innerHTML = `<span class="cnt"><span class="full">${end}</span><span class="now">0만</span></span>`;
+    const now = $('.now', n);
+    box.classList.add('wait');
+    const io = new IntersectionObserver(es => {
+      if (!es.some(e => e.isIntersecting)) return;
+      io.disconnect();
+      let t0;
+      const step = t => {
+        t0 ??= t;
+        const p = Math.min(1, (t - t0) / MS);
+        now.textContent = Math.round(END * (1 - (1 - p) ** 4)).toLocaleString('ko-KR') + '만';
+        if (p < 1) requestAnimationFrame(step); else { n.textContent = end; box.classList.remove('wait'); }
+      };
+      requestAnimationFrame(step);
+    }, {threshold: .6});
+    io.observe(n);
+  }
+}
