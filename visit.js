@@ -43,7 +43,7 @@ $$('.cmts .row').forEach(r => { const a = r.firstElementChild; for (let i = 0; i
 {
   const n = $('.proof .huge'), box = $('.proof .nums');
   if (n && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
-    const END = 1200, MS = 1500, end = n.textContent;
+    const END = 1200, MS = 1100, end = n.textContent;
     n.setAttribute('role', 'img'); n.setAttribute('aria-label', end);
     n.innerHTML = `<span class="cnt"><span class="full">${end}</span><span class="now"></span></span>`;
     const now = $('.now', n);
