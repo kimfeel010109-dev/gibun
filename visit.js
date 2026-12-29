@@ -38,27 +38,32 @@ $('#copy').addEventListener('click', async () => {
 // 댓글 벽: 끊김 없이 흐르도록 같은 줄을 두 번 더 붙임 (화면 읽기 프로그램에는 한 번만)
 $$('.cmts .row').forEach(r => { const a = r.firstElementChild; for (let i = 0; i < 2; i++) { const c = a.cloneNode(true); c.setAttribute('aria-hidden', 'true'); r.append(c); } });
 
-// 1,200만: 화면에 들어오면 한 번만 0부터 올라감. 움직임 줄이기 설정이면 처음부터 완성된 숫자
+// 1,200만: 화면에 들어올 때마다 0부터 올라감. 화면 밖으로 나가면 0으로 되돌려 둠 (#signature로 열면 빠르게 지나치므로 한 번만 돌리면 안 보임)
+// 움직임 줄이기 설정이면 처음부터 완성된 숫자
 {
   const n = $('.proof .huge'), box = $('.proof .nums');
-  if (n && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches && n.getBoundingClientRect().top > innerHeight * .8) {
+  if (n && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion:reduce)').matches) {
     const END = 1200, MS = 1500, end = n.textContent;
     n.setAttribute('role', 'img'); n.setAttribute('aria-label', end);
-    n.innerHTML = `<span class="cnt"><span class="full">${end}</span><span class="now">0만</span></span>`;
+    n.innerHTML = `<span class="cnt"><span class="full">${end}</span><span class="now"></span></span>`;
     const now = $('.now', n);
-    box.classList.add('wait');
-    const io = new IntersectionObserver(es => {
-      if (!es.some(e => e.isIntersecting)) return;
-      io.disconnect();
+    let raf = 0, started = false;
+    const reset = () => { cancelAnimationFrame(raf); started = false; now.textContent = '0만'; box.classList.add('wait'); };
+    const run = () => {
+      if (started) return;
+      started = true;
       let t0;
       const step = t => {
         t0 ??= t;
         const p = Math.min(1, (t - t0) / MS);
         now.textContent = Math.round(END * (1 - (1 - p) ** 4)).toLocaleString('ko-KR') + '만';
-        if (p < 1) requestAnimationFrame(step); else { n.textContent = end; box.classList.remove('wait'); }
+        if (p < 1) raf = requestAnimationFrame(step); else box.classList.remove('wait');
       };
-      requestAnimationFrame(step);
-    }, {threshold: .6});
-    io.observe(n);
+      raf = requestAnimationFrame(step);
+    };
+    reset();
+    // 시작: 아래 고정 버튼에 가리지 않게 화면 아래 20%를 지나 올라온 뒤. 되돌리기: 화면에서 완전히 나갔을 때
+    new IntersectionObserver(es => { if (es.at(-1).isIntersecting) run(); }, {threshold: .6, rootMargin: '0px 0px -20% 0px'}).observe(n);
+    new IntersectionObserver(es => { if (!es.at(-1).isIntersecting) reset(); }).observe(n);
   }
 }
