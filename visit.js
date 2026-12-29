@@ -67,11 +67,3 @@ $$('.cmts .row').forEach(r => { const a = r.firstElementChild; for (let i = 0; i
     new IntersectionObserver(es => { if (!es.at(-1).isIntersecting) reset(); }).observe(n);
   }
 }
-
-// PDF 카드: 좌우 버튼 (폰은 손가락으로 넘김)
-{
-  const box = $('.cards'), bs = $$('.arrows button');
-  const sync = () => { bs[0].disabled = box.scrollLeft < 8; bs[1].disabled = box.scrollLeft > box.scrollWidth - box.clientWidth - 8; };
-  bs.forEach(b => b.addEventListener('click', () => box.scrollBy({left: b.dataset.dir * (box.children[1].offsetLeft - box.children[0].offsetLeft), behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})));
-  box.addEventListener('scroll', sync, {passive: true}); addEventListener('resize', sync); sync();
-}
